@@ -114,13 +114,34 @@ namespace Scavenger.MVVM.ViewModels
             this.IsGloballyEnabled = false;
 
             GitHubClient githubClient = new GitHubClient(new ProductHeaderValue("Scavenger"));
-            IReadOnlyList<RepositoryContent> content = await githubClient.Repository.Content.GetAllContents("CommunityDragon", "CDTB", "cdragontoolbox");
+            IReadOnlyList<RepositoryContent> content = await githubClient.Repository.Content.GetAllContents("CommunityDragon", "Data", "hashes/lol");
             RepositoryContent binEntriesContent = content.FirstOrDefault(x => x.Name == "hashes.binentries.txt");
             RepositoryContent binFieldContent = content.FirstOrDefault(x => x.Name == "hashes.binfields.txt");
             RepositoryContent binHashesContent = content.FirstOrDefault(x => x.Name == "hashes.binhashes.txt");
             RepositoryContent binTypesContent = content.FirstOrDefault(x => x.Name == "hashes.bintypes.txt");
-            RepositoryContent wadEntriesContent = content.FirstOrDefault(x => x.Name == "hashes.game.txt");
-
+            //ChatGPT code : (combine 2 .txt in one)
+            RepositoryContent wadEntries0 = content.FirstOrDefault(x => x.Name == "hashes.game.txt.0");
+            RepositoryContent wadEntries1 = content.FirstOrDefault(x => x.Name == "hashes.game.txt.1");
+            
+            using (var writer = new StreamWriter(Hashtables.WAD_ENTRIES_FILE, false, Encoding.UTF8))
+            {                 
+                using (WebClient webClient = new WebClient())
+                {                     
+                    if (wadEntries0 != null)
+                    {                         
+                    string content0 = await webClient.DownloadStringTaskAsync(wadEntries0.DownloadUrl);
+                    await writer.WriteLineAsync(content0);
+                    }
+                    if (wadEntries1 != null)
+                    {
+                    string content1 = await webClient.DownloadStringTaskAsync(wadEntries1.DownloadUrl);   
+                    await writer.WriteLineAsync(content1);           
+                    }            
+                }       
+            }                          
+            Config.Set("WadEntriesHashtableChecksum", $"{wadEntries0?.Sha};{wadEntries1?.Sha}");
+            //End of ChatGPT code
+            
             await SyncHashtable(Hashtables.OBJECTS_FILE, "ObjectsHashtableCheckum", binEntriesContent);
             await SyncHashtable(Hashtables.FIELDS_FILE, "FieldsHashtableCheckum", binFieldContent);
             await SyncHashtable(Hashtables.HASHES_FILE, "HashesHashtableChecksum", binHashesContent);

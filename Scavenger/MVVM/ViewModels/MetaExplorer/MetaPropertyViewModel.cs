@@ -13,6 +13,8 @@ namespace Scavenger.MVVM.ViewModels.MetaExplorer
 
         public string Type { get; }
 
+        public string DefaultValue { get; }
+
         public MetaPropertyViewModel(PropertyInfo metaPropertyInfo)
         {
             MetaPropertyAttribute attribute = metaPropertyInfo.GetCustomAttribute<MetaPropertyAttribute>();
@@ -24,6 +26,7 @@ namespace Scavenger.MVVM.ViewModels.MetaExplorer
             else this.Name = attribute.Name;
 
             this.Type = GetPropertyTypeName(attribute);
+            this.DefaultValue = attribute.DefaultValue;
         }
 
         private string GetPropertyTypeName(MetaPropertyAttribute property)
